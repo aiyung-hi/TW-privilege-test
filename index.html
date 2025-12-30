@@ -11,8 +11,6 @@
             --bg-color: #f0f2f5;
             --card-bg: #ffffff;
             --accent-blue: #0095f6;
-            --btn-yes: #000;
-            --btn-no: #fff;
         }
 
         body {
@@ -141,6 +139,9 @@
             transition: transform 0.1s;
             border: 2px solid var(--primary-color);
             width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
         .btn:active {
@@ -155,6 +156,7 @@
         .btn-no {
             background-color: white;
             color: var(--primary-color);
+            border: 2px solid #e0e0e0;
         }
 
         .btn-start {
@@ -180,10 +182,6 @@
             color: #333;
             border: none;
             margin-top: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
         }
 
         .hidden {
@@ -202,6 +200,7 @@
             overflow: hidden;
             width: 100%;
             box-sizing: border-box;
+            display: none; /* 預設隱藏 */
         }
         
         .ai-card::before {
@@ -263,8 +262,8 @@
     </div>
 
     <div id="quiz-actions" class="actions hidden">
-        <button class="btn btn-yes" onclick="answer(true)"> 有</button>
-        <button class="btn btn-no" onclick="answer(false)"> 沒有</button>
+        <button class="btn btn-yes" onclick="answer(true)">有</button>
+        <button class="btn btn-no" onclick="answer(false)">沒有</button>
     </div>
 
     <div id="result-screen" class="content hidden">
@@ -272,9 +271,14 @@
         <div class="result-score" id="final-score">0</div>
         <div class="result-label" id="max-score-label" style="font-size: 1rem;">滿分 21 分</div>
         
+        <div id="ai-card-wrapper" class="ai-card">
+            <div id="ai-tags-container"></div>
+            <div id="ai-comment-container" class="ai-text">typing...</div>
+        </div>
+
         <div style="width: 100%; margin-top: 40px;">
-            <button class="btn btn-yes" onclick="copyResult()"> 複製結果去 Threads</button>
-            <button class="btn copy-btn" onclick="location.reload()"> 再測一次</button>
+            <button class="btn btn-yes" onclick="copyResult()">📋 複製結果去 Threads</button>
+            <button class="btn copy-btn" onclick="location.reload()">🔄 再測一次</button>
         </div>
     </div>
 </div>
@@ -362,43 +366,47 @@
         }
     }
 
+    // --- AI 分析核心 (暖心版) ---
     function getAIAnalysis(score, selects) {
         let tags = [];
         let comment = "";
 
-        // 基礎標籤
-        if (score <= 5) tags.push("#白手起家潛力股");
-        else if (score <= 10) tags.push("#幸福小康", "#中產階級");
-        else if (score <= 15) tags.push("#人生勝利組", "#資源豐富");
-        else tags.push("#天龍人", "#天選之人");
+        // 1. 正向標籤 (Tags)
+        if (score <= 5) tags.push("#超強潛力股", "#白手起家");
+        else if (score <= 10) tags.push("#穩紮穩打", "#幸福體質");
+        else if (score <= 15) tags.push("#幸運星", "#資源豐富");
+        else tags.push("#天選之人", "#自帶光芒");
 
-        // 特殊標籤
-        if (selects[11]) tags.push("#台北房東預備軍");
+        // 特殊觸發標籤
+        if (selects[11]) tags.push("#天龍國地主");
         if (selects[19]) tags.push("#世界公民");
         if (selects[15]) tags.push("#尊爵不凡");
         
-        // **新題目的彩蛋標籤**
-        if (selects[20]) { // 如果最後一題選 Yes
-             tags.push("#愛是最大特權");
-        } else if (score > 15 && !selects[20]) {
+        // 第21題彩蛋 (這題最重要)
+        if (selects[20]) { 
+             tags.push("#愛是最大特權❤️");
+        } else if (score > 10 && !selects[20]) {
              tags.push("#物質富足但..."); 
         }
 
-        // 評語邏輯
+        // 2. 暖心評語 (社群風格)
         if (score === 0) {
-            comment = "系統偵測到你的背景極度「純粹」。AI 判斷你的各項數值皆由後天努力驅動，你是真正玩 Hard 模式的玩家。";
+            comment = "你的裝備或許不多，但你的戰鬥力絕對是最強的！數據顯示你是標準的「白手起家」戰士，每一步都算數，未來的成就都是你實打實掙來的。";
         } else if (score <= 5) {
-            comment = "你的成長資源分佈相當接地氣。AI 分析顯示你擁有標準的童年，沒有過多外掛，未來的成就將高度依賴你的個人奮鬥。";
+            comment = "你的成長背景很接地氣，是台灣社會最堅韌的基石。雖然沒有太多外掛，但這讓你更懂得珍惜與努力。未來的路要自己鋪，但沿途風景一定很美。";
         } else if (score <= 10) {
-            comment = "數據顯示你的成長曲線平穩，屬於台灣社會的中堅力量。你的資源足以支撐夢想，但還不到可以隨意揮霍的程度。";
+            comment = "你是穩紮穩打的幸福組！擁有剛剛好的資源，足以支撐夢想，又保有奮鬥的動力。不用背負太沈重的包袱，也能自由追求自己喜歡的生活。";
         } else if (score <= 15) {
-            comment = "AI 偵測到高濃度的「餘裕」。你的起跑點已經在許多人的終點線之後。系統建議你：偶爾看看窗外的世界，那裡不太一樣。";
+            comment = "你的起跑點很不錯喔！擁有比別人更多的選擇權，這是一份很棒的禮物。帶著這份餘裕，你可以更從容地去探索世界，或者幫助身邊需要的人。";
         } else {
-            comment = "警告：霹靂力矩指數爆表。AI 無法分析你的奮鬥史，因為你的背景設定基本上就是作弊代碼。能力越強，責任越大（大概吧）。";
+            comment = "哇，你是傳說中的「天選之人」！擁有令人羨慕的資源庫。這份幸運很珍貴，記得善用它，因為你有能力為這個世界帶來更多好的改變。";
         }
 
-        if (selects[20] && score <= 5) {
-            comment += " 不過，系統偵測到你擁有最珍貴的「愛與尊重」，這可能是比金錢更強大的隱藏外掛。";
+        // 針對第21題 (愛與尊重) 的追加溫暖文字
+        if (selects[20]) {
+            comment += " 而且，系統偵測到你擁有最無敵的隱藏裝備——家人的愛與尊重。這份心理資本比任何物質都珍貴，是你闖蕩世界最強的底氣。✨";
+        } else if (score > 15) {
+            comment += " 雖然物質豐厚，但別忘了照顧自己的心。有些無價的東西，現在開始自己給自己也不遲。";
         }
 
         return { tags, comment };
@@ -413,28 +421,21 @@
         document.getElementById('final-score').innerText = score;
         document.getElementById('max-score-label').innerText = `滿分 ${questions.length} 分`;
 
-        let aiDiv = document.getElementById('ai-analysis-container');
-        if(!aiDiv) {
-            aiDiv = document.createElement('div');
-            aiDiv.id = 'ai-analysis-container';
-            aiDiv.className = 'ai-card';
-            const target = document.querySelector('.result-label:nth-of-type(2)');
-            if(target) target.after(aiDiv);
-        }
+        // 顯示卡片
+        const aiCard = document.getElementById('ai-card-wrapper');
+        aiCard.style.display = 'block';
 
         const analysis = getAIAnalysis(score, selections);
         let tagsHtml = analysis.tags.map(tag => `<span class="ai-tag">${tag}</span>`).join('');
 
-        aiDiv.innerHTML = `
-            <div>${tagsHtml}</div>
-            <div class="ai-text">typing...</div>
-        `;
-
-        let i = 0;
-        const speed = 30;
-        const textElement = aiDiv.querySelector('.ai-text');
+        document.getElementById('ai-tags-container').innerHTML = tagsHtml;
+        
+        const textElement = document.getElementById('ai-comment-container');
         textElement.innerHTML = '';
         
+        // 打字機效果
+        let i = 0;
+        const speed = 30;
         function typeWriter() {
             if (i < analysis.comment.length) {
                 textElement.innerHTML += analysis.comment.charAt(i);
@@ -442,7 +443,7 @@
                 setTimeout(typeWriter, speed);
             }
         }
-        setTimeout(typeWriter, 500); 
+        setTimeout(typeWriter, 300); 
     }
 
     function copyResult() {
@@ -450,7 +451,7 @@
         const text = `【台灣霹靂力矩量表】\n得分：${score} / ${questions.length}\nAI 標籤：${analysis.tags.join(' ')}\n\n你也來測測看吧！\n#台灣霹靂力矩量表 #Threads`;
         
         navigator.clipboard.writeText(text).then(() => {
-            alert('文字已複製！');
+            alert('✅ 文字已複製！');
         }).catch(() => {
             alert('複製失敗');
         });
