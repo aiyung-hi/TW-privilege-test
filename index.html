@@ -159,9 +159,10 @@
             border: 2px solid #e0e0e0;
         }
 
+        /* 黑色開始按鈕 */
         .btn-start {
-            background-color: #000;  /* 改成黑色代碼 */
-            border-color: #000;      /* 改成黑色代碼 */
+            background-color: #000;
+            border-color: #000;
             color: white;
         }
 
@@ -273,12 +274,12 @@
         
         <div id="ai-card-wrapper" class="ai-card">
             <div id="ai-tags-container"></div>
-            <div id="ai-comment-container" class="ai-text">typing...</div>
+            <div id="ai-comment-container" class="ai-text"></div>
         </div>
 
         <div style="width: 100%; margin-top: 40px;">
-            <button class="btn btn-yes" onclick="copyResult()"> 複製結果去 Threads</button>
-            <button class="btn copy-btn" onclick="location.reload()"> 再測一次</button>
+            <button class="btn btn-yes" onclick="copyResult()">複製結果去 Threads</button>
+            <button class="btn copy-btn" onclick="location.reload()">再測一次</button>
         </div>
     </div>
 </div>
@@ -290,7 +291,7 @@
         "接受過一對一家教",
         "參加過付費資優/競賽/外語檢定培訓班",
         "付費學過樂器/舞蹈/美術任一項一年以上",
-        "付費學過網球/高爾夫/滑雪/潛水任一",
+        "付費學過需高門檻器材或場地的運動（如網球、高爾夫、滑雪、潛水、馬術）",
         "接受過牙齒矯正/心理諮商任一（或負擔得起）",
         "家中有當時熱門的遊戲主機（例如任天堂、PS、Xbox）",
         "家中長期雇用清潔人員/家務支援",
@@ -307,6 +308,31 @@
         "擁有雙重國籍/他國永久居留/長期居留權",
         "成長過程中感受到家人的愛與尊重"
     ];
+
+    // 特質資料庫 (社群用語 + 中性正面版)
+    const traitLibrary = {
+        0: "早早解鎖了「個人空間」，這讓你的獨立屬性點好點滿",
+        1: "從小擁有「電腦」，這賦予了你探索數位宇宙的早期入場券",
+        2: "「一對一家教」這張卡，幫你省去了很多試錯成本，學習效率加倍",
+        3: "各種「付費培訓」的資源，為你的基礎能力值打下了紮實地基",
+        4: "「才藝學習」的薰陶，讓你的生活不只有生存，還多了審美的濾鏡",
+        5: "接觸過「高門檻運動」，代表你很早就拿到特定社交圈的體驗券",
+        6: "接受過「矯正或諮商」，顯示家人對你身心細節的照顧是精緻級的",
+        7: "擁有「熱門遊戲機」，你的童年不僅快樂，還跟得上當時最潮的話題",
+        8: "「家務支援」讓你從瑣事中登出，擁有更多時間去升級自己的技能樹",
+        9: "家長的「高學歷」背景，通常自帶一種無形的文化攻略本",
+        10: "家中擁有「多輛車」，賦予了你比別人更高的移動自由度",
+        11: "在「台北市有房」，這在現在版本中是極強的資產護城河",
+        12: "早期的「金融資產配置」，讓你在理財這條路上直接跳過新手村",
+        13: "「出國旅遊」的記憶，是你認識世界與打開視野的關鍵鑰匙",
+        14: "「歐美旅遊」的經驗，讓你親身體驗了不同文化的衝擊與養分",
+        15: "搭乘「商務艙」的經歷，讓你知道移動過程也可以是一種享受",
+        16: "「規劃出國讀書」代表你的生涯藍圖，擁有跨越國界的選擇權",
+        17: "「海外營隊」的洗禮，提早點滿了你適應陌生環境的技能",
+        18: "「雙語/國際學校」的背景，是你在全球化伺服器中最強的語言包",
+        19: "擁有「雙重身分」，賦予了你自由切換生活場域的終極外掛",
+        20: "最珍貴的「愛與尊重」，這是任何課金都買不到的心理防禦力"
+    };
 
     let currentStep = 0;
     let score = 0;
@@ -366,50 +392,63 @@
         }
     }
 
-    // --- AI 分析核心 (暖心版) ---
+    // --- AI 分析核心 (V8.0 中性正面社群版) ---
     function getAIAnalysis(score, selects) {
         let tags = [];
-        let comment = "";
+        let commentParts = [];
 
-        // 1. 正向標籤 (Tags)
-        if (score <= 5) tags.push("#超強潛力股", "#白手起家");
-        else if (score <= 10) tags.push("#穩紮穩打", "#幸福體質");
-        else if (score <= 15) tags.push("#幸運星", "#資源豐富");
-        else tags.push("#天選之人", "#自帶光芒");
+        // 1. 基礎標籤 & 開場白 (正向鼓勵)
+        if (score <= 5) {
+            tags.push("#超強潛力股", "#白手起家");
+            commentParts.push("你的成長背景很接地氣，這代表你現在擁有的能力，都是靠自己一步步練起來的。");
+        } else if (score <= 10) {
+            tags.push("#穩紮穩打", "#幸福體質");
+            commentParts.push("你是屬於穩紮穩打的類型，擁有剛剛好的資源，足以支撐夢想，又有前進的動力。");
+        } else if (score <= 15) {
+            tags.push("#幸運星", "#資源豐富");
+            commentParts.push("你的起跑點很不錯！擁有比多數人更寬廣的選擇權，這是一份很棒的禮物。");
+        } else {
+            tags.push("#天選之人", "#自帶光芒");
+            commentParts.push("哇，你是傳說中的天選之人！擁有令人羨慕的強大資源庫，能以更從容的姿態探索世界。");
+        }
 
-        // 特殊觸發標籤
+        // 2. 特殊標籤 (觸發式)
         if (selects[11]) tags.push("#天龍國地主");
         if (selects[19]) tags.push("#世界公民");
         if (selects[15]) tags.push("#尊爵不凡");
-        
-        // 第21題彩蛋 (這題最重要)
-        if (selects[20]) { 
-             tags.push("#愛是最大特權");
-        } else if (score > 10 && !selects[20]) {
-             tags.push("#物質富足但..."); 
+        if (selects[20]) tags.push("#愛是最大特權");
+
+        // 3. 隨機特質組合 (排除第21題)
+        let yesIndices = selects.map((val, idx) => val ? idx : -1).filter(idx => idx !== -1);
+        yesIndices = yesIndices.filter(idx => idx !== 20);
+
+        if (yesIndices.length > 0) {
+            // 洗牌
+            yesIndices.sort(() => Math.random() - 0.5);
+            
+            // 取前 2 個特質
+            const pickCount = Math.min(2, yesIndices.length);
+            const picks = yesIndices.slice(0, pickCount);
+            
+            const connectors = ["此外，", "更特別的是，", "數據也顯示，", "值得一提的是，"];
+            
+            picks.forEach((idx, i) => {
+                const connector = (i === 0) ? "具體來說，" : connectors[Math.floor(Math.random() * connectors.length)];
+                commentParts.push(connector + traitLibrary[idx] + "。");
+            });
         }
 
-        // 2. 暖心評語 (社群風格)
-        if (score === 0) {
-            comment = "你的裝備或許不多，但你的戰鬥力絕對是最強的！數據顯示你是標準的「白手起家」戰士，每一步都算數，未來的成就都是你實打實掙來的。";
-        } else if (score <= 5) {
-            comment = "你的成長背景很接地氣，是台灣社會最堅韌的基石。雖然沒有太多外掛，但這讓你更懂得珍惜與努力。未來的路要自己鋪，但沿途風景一定很美。";
-        } else if (score <= 10) {
-            comment = "你是穩紮穩打的幸福組！擁有剛剛好的資源，足以支撐夢想，又保有奮鬥的動力。不用背負太沈重的包袱，也能自由追求自己喜歡的生活。";
-        } else if (score <= 15) {
-            comment = "你的起跑點很不錯喔！擁有比別人更多的選擇權，這是一份很棒的禮物。帶著這份餘裕，你可以更從容地去探索世界，或者幫助身邊需要的人。";
-        } else {
-            comment = "哇，你是傳說中的「天選之人」！擁有令人羨慕的資源庫。這份幸運很珍貴，記得善用它，因為你有能力為這個世界帶來更多好的改變。";
-        }
-
-        // 針對第21題 (愛與尊重) 的追加溫暖文字
+        // 4. 結語 (重點強調愛)
         if (selects[20]) {
-            comment += " 而且，系統偵測到你擁有最無敵的隱藏裝備——家人的愛與尊重。這份心理資本比任何物質都珍貴，是你闖蕩世界最強的底氣。";
-        } else if (score > 15) {
-            comment += " 雖然物質豐厚，但別忘了照顧自己的心。有些無價的東西，現在開始自己給自己也不遲。";
+            commentParts.push("最重要的是，系統偵測到你擁有家人的愛與尊重。這份心理資本比任何物質都珍貴，是你闖蕩副本時最強的底氣。✨");
+        } else {
+            commentParts.push("這些獨特的經歷都是你的養分，帶著這份底氣，繼續創造屬於你的精彩故事吧！✨");
         }
 
-        return { tags, comment };
+        return { 
+            tags: tags, 
+            comment: commentParts.join("") 
+        };
     }
 
     function showResult() {
@@ -421,7 +460,6 @@
         document.getElementById('final-score').innerText = score;
         document.getElementById('max-score-label').innerText = `滿分 ${questions.length} 分`;
 
-        // 顯示卡片
         const aiCard = document.getElementById('ai-card-wrapper');
         aiCard.style.display = 'block';
 
@@ -429,26 +467,11 @@
         let tagsHtml = analysis.tags.map(tag => `<span class="ai-tag">${tag}</span>`).join('');
 
         document.getElementById('ai-tags-container').innerHTML = tagsHtml;
-        
-        const textElement = document.getElementById('ai-comment-container');
-        textElement.innerHTML = '';
-        
-        // 打字機效果
-        let i = 0;
-        const speed = 30;
-        function typeWriter() {
-            if (i < analysis.comment.length) {
-                textElement.innerHTML += analysis.comment.charAt(i);
-                i++;
-                setTimeout(typeWriter, speed);
-            }
-        }
-        setTimeout(typeWriter, 300); 
+        document.getElementById('ai-comment-container').innerText = analysis.comment;
     }
 
     function copyResult() {
         const analysis = getAIAnalysis(score, selections);
-        
         const text = `【台灣霹靂力矩量表】\n得分：${score} / ${questions.length}\nAI 標籤：${analysis.tags.join(' ')}\n\nAI 評語：${analysis.comment}\n\n你也來測測看吧！\n#台灣霹靂力矩量表 #Threads`;
         
         navigator.clipboard.writeText(text).then(() => {
