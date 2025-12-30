@@ -1,44 +1,461 @@
-
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>台灣特權量表 (Taiwan Privilege Scale)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>台灣霹靂力矩量表</title>
     <style>
+        :root {
+            --primary-color: #000000;
+            --secondary-color: #666;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --accent-blue: #0095f6;
+            --btn-yes: #000;
+            --btn-no: #fff;
+        }
+
         body {
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            background-color: #f0f2f5;
-            overscroll-behavior-y: contain;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
         }
-        /* Custom scrollbar for desktop result view */
-        ::-webkit-scrollbar {
-            width: 6px;
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            max-height: 850px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            overflow-y: auto;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #e5e7eb;
-            border-radius: 10px;
+
+        @media (min-width: 500px) {
+            .container {
+                height: 90vh;
+                border-radius: 20px;
+            }
+        }
+
+        .header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            opacity: 0.5;
+        }
+        
+        .progress-container {
+            flex-grow: 1;
+            margin: 0 15px;
+            height: 6px;
+            background-color: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .counter {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+
+        .content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0 30px;
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #222;
+            margin-bottom: 40px;
+        }
+
+        .intro-text {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .note {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .actions {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            padding: 18px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+            border: 2px solid var(--primary-color);
+            width: 100%;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-yes {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-no {
+            background-color: white;
+            color: var(--primary-color);
+        }
+
+        .btn-start {
+            background-color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .result-score {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin: 10px 0;
+        }
+        
+        .result-label {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .copy-btn {
+            background-color: #f0f0f0;
+            color: #333;
+            border: none;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* AI 卡片樣式 */
+        .ai-card {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .ai-card::before {
+            content: "✨ AI 側寫分析";
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: #000;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 4px 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .ai-text {
+            font-size: 0.95rem;
+            color: #333;
+            line-height: 1.6;
+            margin-top: 15px;
+            font-family: monospace;
+            min-height: 60px;
+        }
+
+        .ai-tag {
+            display: inline-block;
+            background: #e0e0e0;
+            color: #333;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            font-weight: bold;
         }
     </style>
-<script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@^19.2.3",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
-    "lucide-react": "https://esm.sh/lucide-react@^0.562.0"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
 </head>
-<body class="m-0 p-0 antialiased overflow-hidden">
-    <div id="root"></div>
-<script type="module" src="/index.tsx"></script>
+<body>
+
+<div class="container">
+    <div class="header" id="header">
+        <button class="back-btn" id="back-btn" onclick="prevQuestion()">←</button>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="counter" id="counter">1/21</div>
+    </div>
+
+    <div id="start-screen" class="content">
+        <h1>台灣霹靂力矩量表</h1>
+        <p class="intro-text">檢測你在 18 歲以前的成長背景資源。<br>共 21 題，準備好了嗎？</p>
+        <div style="width: 100%; margin-top: 20px;">
+            <button class="btn btn-start" onclick="startQuiz()">開始檢測</button>
+        </div>
+        <p class="note">此量表僅供娛樂參考，不用太認真 🙃</p>
+    </div>
+
+    <div id="quiz-screen" class="content hidden">
+        <div class="question-text" id="question-display">題目載入中...</div>
+    </div>
+
+    <div id="quiz-actions" class="actions hidden">
+        <button class="btn btn-yes" onclick="answer(true)"> 有</button>
+        <button class="btn btn-no" onclick="answer(false)"> 沒有</button>
+    </div>
+
+    <div id="result-screen" class="content hidden">
+        <div class="result-label">你的霹靂力矩</div>
+        <div class="result-score" id="final-score">0</div>
+        <div class="result-label" id="max-score-label" style="font-size: 1rem;">滿分 21 分</div>
+        
+        <div style="width: 100%; margin-top: 40px;">
+            <button class="btn btn-yes" onclick="copyResult()"> 複製結果去 Threads</button>
+            <button class="btn copy-btn" onclick="location.reload()"> 再測一次</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        "有自己的房間",
+        "有自己的電腦",
+        "接受過一對一家教",
+        "參加過付費資優/競賽/外語檢定培訓班",
+        "付費學過樂器/舞蹈/美術任一項一年以上",
+        "付費學過網球/高爾夫/滑雪/潛水任一",
+        "接受過牙齒矯正/心理諮商任一（或負擔得起）",
+        "家中有當時熱門的遊戲主機（例如任天堂、PS、Xbox）",
+        "家中長期雇用清潔人員/家務支援",
+        "家長都有大學畢業以上學歷",
+        "家裡有兩輛車以上",
+        "家裡在台北市有住宅",
+        "家長有為你配置信託/基金/股票/保單任一",
+        "出國旅遊過",
+        "去過美國/加拿大/歐洲任一",
+        "搭過商務艙以上艙等",
+        "家裡有幫你規劃出國讀書",
+        "參加過海外夏令營/冬令營",
+        "讀過國際學校或雙語私校",
+        "擁有雙重國籍/他國永久居留/長期居留權",
+        "成長過程中感受到家人的愛與尊重"
+    ];
+
+    let currentStep = 0;
+    let score = 0;
+    let history = []; 
+    let selections = []; 
+
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const quizActions = document.getElementById('quiz-actions');
+    const header = document.getElementById('header');
+    
+    const questionDisplay = document.getElementById('question-display');
+    const progressBar = document.getElementById('progress-bar');
+    const counter = document.getElementById('counter');
+    const backBtn = document.getElementById('back-btn');
+
+    function startQuiz() {
+        startScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        quizActions.classList.remove('hidden');
+        header.style.opacity = '1';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        questionDisplay.innerText = questions[currentStep];
+        const progress = ((currentStep) / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+        counter.innerText = `${currentStep + 1}/${questions.length}`;
+        backBtn.style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+        
+        quizScreen.style.animation = 'none';
+        quizScreen.offsetHeight; 
+        quizScreen.style.animation = 'fadeIn 0.4s ease';
+    }
+
+    function answer(isYes) {
+        history.push(isYes);
+        selections[currentStep] = isYes;
+        if (isYes) score++;
+        currentStep++;
+
+        if (currentStep < questions.length) {
+            renderQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentStep > 0) {
+            currentStep--;
+            const lastChoice = history.pop();
+            if (lastChoice) score--;
+            renderQuestion();
+        }
+    }
+
+    function getAIAnalysis(score, selects) {
+        let tags = [];
+        let comment = "";
+
+        // 基礎標籤
+        if (score <= 5) tags.push("#白手起家潛力股");
+        else if (score <= 10) tags.push("#幸福小康", "#中產階級");
+        else if (score <= 15) tags.push("#人生勝利組", "#資源豐富");
+        else tags.push("#天龍人", "#天選之人");
+
+        // 特殊標籤
+        if (selects[11]) tags.push("#台北房東預備軍");
+        if (selects[19]) tags.push("#世界公民");
+        if (selects[15]) tags.push("#尊爵不凡");
+        
+        // **新題目的彩蛋標籤**
+        if (selects[20]) { // 如果最後一題選 Yes
+             tags.push("#愛是最大特權");
+        } else if (score > 15 && !selects[20]) {
+             tags.push("#物質富足但..."); 
+        }
+
+        // 評語邏輯
+        if (score === 0) {
+            comment = "系統偵測到你的背景極度「純粹」。AI 判斷你的各項數值皆由後天努力驅動，你是真正玩 Hard 模式的玩家。";
+        } else if (score <= 5) {
+            comment = "你的成長資源分佈相當接地氣。AI 分析顯示你擁有標準的童年，沒有過多外掛，未來的成就將高度依賴你的個人奮鬥。";
+        } else if (score <= 10) {
+            comment = "數據顯示你的成長曲線平穩，屬於台灣社會的中堅力量。你的資源足以支撐夢想，但還不到可以隨意揮霍的程度。";
+        } else if (score <= 15) {
+            comment = "AI 偵測到高濃度的「餘裕」。你的起跑點已經在許多人的終點線之後。系統建議你：偶爾看看窗外的世界，那裡不太一樣。";
+        } else {
+            comment = "警告：霹靂力矩指數爆表。AI 無法分析你的奮鬥史，因為你的背景設定基本上就是作弊代碼。能力越強，責任越大（大概吧）。";
+        }
+
+        if (selects[20] && score <= 5) {
+            comment += " 不過，系統偵測到你擁有最珍貴的「愛與尊重」，這可能是比金錢更強大的隱藏外掛。";
+        }
+
+        return { tags, comment };
+    }
+
+    function showResult() {
+        quizScreen.classList.add('hidden');
+        quizActions.classList.add('hidden');
+        header.style.opacity = '0';
+        resultScreen.classList.remove('hidden');
+        
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('max-score-label').innerText = `滿分 ${questions.length} 分`;
+
+        let aiDiv = document.getElementById('ai-analysis-container');
+        if(!aiDiv) {
+            aiDiv = document.createElement('div');
+            aiDiv.id = 'ai-analysis-container';
+            aiDiv.className = 'ai-card';
+            const target = document.querySelector('.result-label:nth-of-type(2)');
+            if(target) target.after(aiDiv);
+        }
+
+        const analysis = getAIAnalysis(score, selections);
+        let tagsHtml = analysis.tags.map(tag => `<span class="ai-tag">${tag}</span>`).join('');
+
+        aiDiv.innerHTML = `
+            <div>${tagsHtml}</div>
+            <div class="ai-text">typing...</div>
+        `;
+
+        let i = 0;
+        const speed = 30;
+        const textElement = aiDiv.querySelector('.ai-text');
+        textElement.innerHTML = '';
+        
+        function typeWriter() {
+            if (i < analysis.comment.length) {
+                textElement.innerHTML += analysis.comment.charAt(i);
+                i++;
+                setTimeout(typeWriter, speed);
+            }
+        }
+        setTimeout(typeWriter, 500); 
+    }
+
+    function copyResult() {
+        const analysis = getAIAnalysis(score, selections);
+        const text = `【台灣霹靂力矩量表】\n得分：${score} / ${questions.length}\nAI 標籤：${analysis.tags.join(' ')}\n\n你也來測測看吧！\n#台灣霹靂力矩量表 #Threads`;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            alert('文字已複製！');
+        }).catch(() => {
+            alert('複製失敗');
+        });
+    }
+</script>
+
 </body>
 </html>
