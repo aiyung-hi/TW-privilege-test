@@ -160,8 +160,8 @@
         }
 
         .btn-start {
-            background-color: var(--accent-blue);
-            border-color: var(--accent-blue);
+            background-color: #000;  /* 改成黑色代碼 */
+            border-color: #000;      /* 改成黑色代碼 */
             color: white;
         }
 
@@ -277,8 +277,8 @@
         </div>
 
         <div style="width: 100%; margin-top: 40px;">
-            <button class="btn btn-yes" onclick="copyResult()">📋 複製結果去 Threads</button>
-            <button class="btn copy-btn" onclick="location.reload()">🔄 再測一次</button>
+            <button class="btn btn-yes" onclick="copyResult()"> 複製結果去 Threads</button>
+            <button class="btn copy-btn" onclick="location.reload()"> 再測一次</button>
         </div>
     </div>
 </div>
@@ -384,7 +384,7 @@
         
         // 第21題彩蛋 (這題最重要)
         if (selects[20]) { 
-             tags.push("#愛是最大特權❤️");
+             tags.push("#愛是最大特權");
         } else if (score > 10 && !selects[20]) {
              tags.push("#物質富足但..."); 
         }
@@ -404,7 +404,7 @@
 
         // 針對第21題 (愛與尊重) 的追加溫暖文字
         if (selects[20]) {
-            comment += " 而且，系統偵測到你擁有最無敵的隱藏裝備——家人的愛與尊重。這份心理資本比任何物質都珍貴，是你闖蕩世界最強的底氣。✨";
+            comment += " 而且，系統偵測到你擁有最無敵的隱藏裝備——家人的愛與尊重。這份心理資本比任何物質都珍貴，是你闖蕩世界最強的底氣。";
         } else if (score > 15) {
             comment += " 雖然物質豐厚，但別忘了照顧自己的心。有些無價的東西，現在開始自己給自己也不遲。";
         }
@@ -451,7 +451,7 @@
         const text = `【台灣霹靂力矩量表】\n得分：${score} / ${questions.length}\nAI 標籤：${analysis.tags.join(' ')}\n\n你也來測測看吧！\n#台灣霹靂力矩量表 #Threads`;
         
         navigator.clipboard.writeText(text).then(() => {
-            alert('✅ 文字已複製！');
+            alert(' 文字已複製！');
         }).catch(() => {
             alert('複製失敗');
         });
