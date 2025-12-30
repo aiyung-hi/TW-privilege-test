@@ -448,10 +448,11 @@
 
     function copyResult() {
         const analysis = getAIAnalysis(score, selections);
-        const text = `【台灣霹靂力矩量表】\n得分：${score} / ${questions.length}\nAI 標籤：${analysis.tags.join(' ')}\n\n你也來測測看吧！\n#台灣霹靂力矩量表 #Threads`;
+        
+        const text = `【台灣霹靂力矩量表】\n得分：${score} / ${questions.length}\nAI 標籤：${analysis.tags.join(' ')}\n\nAI 評語：${analysis.comment}\n\n你也來測測看吧！\n#台灣霹靂力矩量表 #Threads`;
         
         navigator.clipboard.writeText(text).then(() => {
-            alert(' 文字已複製！');
+            alert('文字已複製！');
         }).catch(() => {
             alert('複製失敗');
         });
